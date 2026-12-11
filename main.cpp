@@ -22,6 +22,26 @@ vector<int> randomArray() {
     return array;
 }
 
+// Ручное создание массива: пользователь вводит N чисел из диапазона [-99, 99]
+vector<int> manualArray() {
+    vector<int> array(N);
+    cout << "Введите " << N << " чисел от -99 до 99 (через пробел или с новой строки):" << endl;
+
+    for (int i = 0; i < N; i++) {
+        if (!(cin >> array[i])) {
+            if (cin.eof()) return array;
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Это не число, введите элемент " << i << " ещё раз" << endl;
+            i--;
+        } else if (array[i] < -99 || array[i] > 99) {
+            cout << "Число вне диапазона [-99, 99], введите элемент " << i << " ещё раз" << endl;
+            i--;
+        }
+    }
+    return array;
+}
+
 void printArray(const vector<int>& array) {
     for (const auto& x : array) {
         cout << x << " ";
@@ -233,6 +253,7 @@ void inversionDiff(vector<int>& arr) {
 
 
 //  ПУНКТЫ МЕНЮ (каждый пункт = одна функция)
+//  Все пункты работают с текущим массивом base (берут его копию)
 
 
 // Замер одной сортировки на КОПИИ исходного массива
@@ -248,8 +269,8 @@ void measureSort(const string& name, void (*sortFunc)(vector<int>&), const vecto
 }
 
 // 1. ЗАМЕРЫ СОРТИРОВОК
-void taskSorts() {
-    vector<int> original = randomArray();   // один массив на все сортировки
+void taskSorts(const vector<int>& base) {
+    vector<int> original = base;   // один массив на все сортировки
 
     measureSort("Bubble sort", bubbleSort, original);
     measureSort("Insertion sort", insertionSort, original);
@@ -264,8 +285,8 @@ void taskSorts() {
 
 
 // 2. MIN MAX (неотсортированный и отсортированный массив)
-void taskMinMax() {
-    vector<int> arr = randomArray();
+void taskMinMax(const vector<int>& base) {
+    vector<int> arr = base;
 
     // неотсортированный: ищем циклом
     auto t1 = steady_clock::now();
@@ -316,8 +337,8 @@ void averageSearch(const vector<int>& arr) {
     cout << "Выполнено за " << time << " mcs" << "\n" << endl;
 }
 
-void taskAverage() {
-    vector<int> arr = randomArray();
+void taskAverage(const vector<int>& base) {
+    vector<int> arr = base;
 
     cout << "Несортированный массив (индексы совпадений):" << endl;
     averageSearch(arr);
@@ -333,8 +354,8 @@ void taskAverage() {
 
 
 // 4. ПОДСЧЕТ ЭЛЕМЕНТОВ МЕНЬШЕ a И БОЛЬШЕ b (линейно и бинарно)
-void taskCount() {
-    vector<int> arr = randomArray();
+void taskCount(const vector<int>& base) {
+    vector<int> arr = base;
     insertionSort(arr);   // бинарному нужен отсортированный массив
 
     int a, b;
@@ -371,8 +392,8 @@ void taskCount() {
 
 
 // 5. БИНАРНЫЙ И ЛИНЕЙНЫЙ ПОИСК ЧИСЛА (среднее по многим прогонам)
-void taskSearch() {
-    vector<int> arr = randomArray();
+void taskSearch(const vector<int>& base) {
+    vector<int> arr = base;
     insertionSort(arr);   // бинарному нужен отсортированный массив
 
     int key;
@@ -407,8 +428,8 @@ void taskSearch() {
 
 
 // 6. ОБМЕН ЭЛЕМЕНТОВ ПО ИНДЕКСАМ
-void taskSwap() {
-    vector<int> arr = randomArray();
+void taskSwap(const vector<int>& base) {
+    vector<int> arr = base;
 
     int i, j;
     cout << "Введите два индекса (от 0 до " << N - 1 << "): ";
@@ -439,8 +460,8 @@ void taskSwap() {
 
 
 // 7. ИДЗ: ИНВЕРСИЯ МАССИВА
-void taskIDZ() {
-    vector<int> arr = randomArray();
+void taskIDZ(const vector<int>& base) {
+    vector<int> arr = base;
 
     cout << "Массив до инверсии:" << endl;
     printArray(arr);
@@ -468,12 +489,16 @@ void printMenu() {
     cout << "5. Бинарный и линейный поиск числа" << endl;
     cout << "6. Обмен элементов по индексам" << endl;
     cout << "7. ИДЗ: инверсия массива" << endl;
+    cout << "8. Ввести массив вручную" << endl;
+    cout << "9. Новый случайный массив" << endl;
+    cout << "10. Показать текущий массив" << endl;
     cout << "0. Выход" << endl;
     cout << "Выбор: ";
 }
 
 int main() {
     int choice;
+    vector<int> base = randomArray();   // текущий массив, с ним работают все пункты меню
 
     do {
         printMenu();
@@ -488,13 +513,16 @@ int main() {
         cout << endl;
 
         switch (choice) {
-            case 1: taskSorts();   break;
-            case 2: taskMinMax();  break;
-            case 3: taskAverage(); break;
-            case 4: taskCount();   break;
-            case 5: taskSearch();  break;
-            case 6: taskSwap();    break;
-            case 7: taskIDZ();     break;
+            case 1: taskSorts(base);   break;
+            case 2: taskMinMax(base);  break;
+            case 3: taskAverage(base); break;
+            case 4: taskCount(base);   break;
+            case 5: taskSearch(base);  break;
+            case 6: taskSwap(base);    break;
+            case 7: taskIDZ(base);     break;
+            case 8: base = manualArray(); cout << "Массив создан" << endl; break;
+            case 9: base = randomArray(); cout << "Создан новый случайный массив" << endl; break;
+            case 10: printArray(base); break;
             case 0: cout << "Выход" << endl; break;
             default: cout << "Нет такого пункта, попробуй ещё раз" << endl;
         }
